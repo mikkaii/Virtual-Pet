@@ -1,6 +1,7 @@
 import tkinter as tk
 import random
 from pet import PetStats
+from minigames import SnackCatchGame
 
 class DesktopPet:
     def __init__(self, root):
@@ -124,6 +125,18 @@ class DesktopPet:
     def toggle_sleep(self):
         self.state = "IDLE" if self.state == "SLEEP" else "SLEEP"
         self.stats.save()
+        
+    def play_minigame(self):
+        if self.stats.energy < 10:
+            self.show_toast("Too tired to play 💤")
+            return
+        self.stats.energy = max(0.0, self.stats.energy - 10.0)
+        self.state = "HAPPY"
+        SnackCatchGame(self.root, self.stats, self.on_minigame_end)
+
+    def on_minigame_end(self):
+        self.state = "IDLE"
+        self.show_toast("Great game hehe")
 
     def quit_pet(self):
         self.stats.save()
@@ -136,6 +149,7 @@ class DesktopPet:
         menu.add_command(label=f"Hunger: {int(self.stats.hunger)}%  |  Energy: {int(self.stats.energy)}%", state="disabled")
         menu.add_separator()
         menu.add_command(label="Feed Snack (+25 Hunger)", command=self.feed_action)
+        menu.add_command(label="Play: Snack Catch (-10 Energy)", command=self.play_minigame)
         menu.add_command(label="Wake Up" if self.state == "SLEEP" else "Put to Sleep", command=self.toggle_sleep)
         menu.add_separator()
         menu.add_command(label="Save & Exit", command=self.quit_pet)
